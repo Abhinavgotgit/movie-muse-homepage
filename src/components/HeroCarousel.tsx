@@ -1,55 +1,32 @@
 import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight, Star, Clock } from "lucide-react";
+import { Movie } from "@/hooks/useMovies";
 
-interface FeaturedMovie {
-  id: number;
-  title: string;
-  tagline: string;
-  rating: number;
-  duration: string;
-  genres: string[];
-  image: string;
+interface HeroCarouselProps {
+  movies: Movie[];
 }
 
-const featuredMovies: FeaturedMovie[] = [
-  {
-    id: 1,
-    title: "Dune: Part Two",
-    tagline: "Long live the fighters",
-    rating: 8.8,
-    duration: "2h 46m",
-    genres: ["Sci-Fi", "Adventure", "Drama"],
-    image: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=1920&q=80",
-  },
-  {
-    id: 2,
-    title: "Oppenheimer",
-    tagline: "The world forever changes",
-    rating: 8.9,
-    duration: "3h 0m",
-    genres: ["Biography", "Drama", "History"],
-    image: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=1920&q=80",
-  },
-  {
-    id: 3,
-    title: "The Batman",
-    tagline: "Unmask the truth",
-    rating: 8.5,
-    duration: "2h 56m",
-    genres: ["Action", "Crime", "Drama"],
-    image: "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?w=1920&q=80",
-  },
-];
-
-const HeroCarousel = () => {
+const HeroCarousel = ({ movies }: HeroCarouselProps) => {
   const [currentSlide, setCurrentSlide] = useState(0);
 
+  const featuredMovies = movies.slice(0, 3);
+
   useEffect(() => {
+    if (featuredMovies.length === 0) return;
+    
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % featuredMovies.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [featuredMovies.length]);
+
+  if (featuredMovies.length === 0) {
+    return (
+      <div className="relative h-[60vh] md:h-[80vh] bg-secondary flex items-center justify-center">
+        <div className="animate-pulse text-muted-foreground">Loading featured movies...</div>
+      </div>
+    );
+  }
 
   const goToSlide = (index: number) => {
     setCurrentSlide(index);
@@ -76,7 +53,7 @@ const HeroCarousel = () => {
           }`}
         >
           <img
-            src={movie.image}
+            src={movie.poster_url || "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1920&q=80"}
             alt={movie.title}
             className="w-full h-full object-cover"
           />
@@ -90,26 +67,30 @@ const HeroCarousel = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-2xl animate-fade-in" key={currentSlide}>
             <div className="flex items-center gap-3 mb-4">
-              <span className="rating-badge">
-                <Star className="w-4 h-4 fill-current" />
-                {currentMovie.rating}
-              </span>
-              <span className="flex items-center gap-1 text-muted-foreground text-sm">
-                <Clock className="w-4 h-4" />
-                {currentMovie.duration}
-              </span>
+              {currentMovie.rating && currentMovie.rating > 0 && (
+                <span className="rating-badge">
+                  <Star className="w-4 h-4 fill-current" />
+                  {currentMovie.rating}
+                </span>
+              )}
+              {currentMovie.duration && (
+                <span className="flex items-center gap-1 text-muted-foreground text-sm">
+                  <Clock className="w-4 h-4" />
+                  {currentMovie.duration}
+                </span>
+              )}
             </div>
 
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-foreground mb-3">
               {currentMovie.title}
             </h1>
 
-            <p className="text-xl md:text-2xl text-muted-foreground mb-6">
-              {currentMovie.tagline}
+            <p className="text-xl md:text-2xl text-muted-foreground mb-6 line-clamp-2">
+              {currentMovie.description || "Experience the magic of cinema"}
             </p>
 
             <div className="flex flex-wrap gap-2 mb-8">
-              {currentMovie.genres.map((genre) => (
+              {currentMovie.genres?.map((genre) => (
                 <span key={genre} className="genre-chip">
                   {genre}
                 </span>
